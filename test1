@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toyota Supra Customizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
+        }
+
+        .right-panel {
+            flex: 0 0 350px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .right-panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .selected-part {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .selected-part h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .selected-part p {
+            color: #555;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .selected-part .price {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .total {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .total-price {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        /* Modal Popup */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .variants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .variant-card {
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .variant-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .variant-emoji {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .variant-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .variant-price {
+            color: #28a745;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .variant-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+
+        .btn-select {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-select:hover {
+            background: #5568d3;
+        }
+
+        .btn-buy {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-buy:hover {
+            background: #218838;
+        }
+
+        /* Clickable parts */
+        .car-part {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .car-part:hover {
+            filter: brightness(1.2);
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .right-panel {
+                flex: 1;
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <h1>🚗 Toyota Supra Customizer</h1>
+            <svg viewBox="0 0 400 300" width="400" height="300">
+                <!-- Car Body (clickable parts) -->
+                
+                <!-- Chassis/Base -->
+                <rect x="50" y="180" width="300" height="20" fill="#222" rx="5"/>
+                
+                <!-- Main Body -->
+                <ellipse cx="200" cy="150" rx="130" ry="60" fill="#FF6B35" stroke="#333" stroke-width="2"/>
+                
+                <!-- Front Bumper (clickable) -->
+                <rect class="car-part" id="front-bumper" x="30" y="160" width="40" height="25" fill="#000" rx="5" stroke="#333" stroke-width="2" data-part="front-bumper" data-name="Front Bumper"/>
+                
+                <!-- Rear Bumper (clickable) -->
+                <rect class="car-part" id="rear-bumper" x="330" y="160" width="40" height="25" fill="#000" rx="5" stroke="#333" stroke-width="2" data-part="rear-bumper" data-name="Rear Bumper"/>
+                
+                <!-- Hood (clickable) -->
+                <ellipse class="car-part" id="hood" cx="200" cy="130" rx="100" ry="35" fill="#FF6B35" stroke="#333" stroke-width="2" data-part="hood" data-name="Hood"/>
+                
+                <!-- Spoiler (clickable) -->
+                <g class="car-part" id="spoiler" data-part="spoiler" data-name="Spoiler">
+                    <rect x="340" y="100" width="8" height="60" fill="#333"/>
+                    <rect x="345" y="85" width="35" height="15" fill="#222"/>
+                </g>
+                
+                <!-- Windows -->
+                <ellipse cx="170" cy="140" rx="25" ry="25" fill="#87CEEB" stroke="#333" stroke-width="2" opacity="0.6"/>
+                <ellipse cx="230" cy="140" rx="25" ry="25" fill="#87CEEB" stroke="#333" stroke-width="2" opacity="0.6"/>
+                
+                <!-- Front Left Wheel (clickable) -->
+                <circle class="car-part" id="wheels" cx="110" cy="200" r="25" fill="#333" stroke="#666" stroke-width="3" data-part="wheels" data-name="Wheels"/>
+                <circle cx="110" cy="200" r="15" fill="#444"/>
+                <circle cx="110" cy="200" r="8" fill="#666"/>
+                
+                <!-- Front Right Wheel -->
+                <circle cx="110" cy="200" r="25" fill="#333" stroke="#666" stroke-width="3"/>
+                <circle cx="110" cy="200" r="15" fill="#444"/>
+                <circle cx="110" cy="200" r="8" fill="#666"/>
+                
+                <!-- Rear Left Wheel (clickable) -->
+                <circle class="car-part" id="wheels-rear" cx="290" cy="200" r="25" fill="#333" stroke="#666" stroke-width="3" data-part="wheels" data-name="Wheels"/>
+                <circle cx="290" cy="200" r="15" fill="#444"/>
+                <circle cx="290" cy="200" r="8" fill="#666"/>
+                
+                <!-- Rear Right Wheel -->
+                <circle cx="290" cy="200" r="25" fill="#333" stroke="#666" stroke-width="3"/>
+                <circle cx="290" cy="200" r="15" fill="#444"/>
+                <circle cx="290" cy="200" r="8" fill="#666"/>
+                
+                <!-- Headlights (clickable) -->
+                <circle class="car-part" id="headlights" cx="60" cy="145" r="8" fill="#FFFF00" stroke="#333" stroke-width="1" data-part="headlights" data-name="Headlights"/>
+                <circle cx="60" cy="145" r="4" fill="#FFD700"/>
+                
+                <!-- Side Skirts (clickable) -->
+                <rect class="car-part" id="side-skirts" x="50" y="165" width="300" height="8" fill="#111" rx="2" data-part="side-skirts" data-name="Side Skirts"/>
+            </svg>
+        </div>
+
+        <div class="right-panel">
+            <h2>Your Build 🛠️</h2>
+            <div id="selected-parts"></div>
+            <div class="total">
+                <div>Total Cost</div>
+                <div class="total-price" id="total-price">$0</div>
+                <button class="btn btn-buy" style="width: 100%; margin-top: 10px;">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-title" id="modal-title">Select a Part</div>
+            <div class="variants-grid" id="variants-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Car Parts Data
+        const partsData = {
+            'front-bumper': {
+                name: 'Front Bumper',
+                variants: [
+                    { id: 1, name: 'Stock Bumper', emoji: '⬜', price: 150, link: 'https://www.amazon.com/s?k=toyota+supra+front+bumper' },
+                    { id: 2, name: 'Carbon Fiber', emoji: '⚫', price: 450, link: 'https://www.ebay.com/sch/i.html?_nkw=carbon+fiber+supra+bumper' },
+                    { id: 3, name: 'Sport Edition', emoji: '🟥', price: 350, link: 'https://www.amazon.com/s?k=supra+sport+bumper' }
+                ]
+            },
+            'rear-bumper': {
+                name: 'Rear Bumper',
+                variants: [
+                    { id: 1, name: 'Stock Bumper', emoji: '⬜', price: 150, link: 'https://www.amazon.com/s?k=toyota+supra+rear+bumper' },
+                    { id: 2, name: 'Carbon Fiber', emoji: '⚫', price: 450, link: 'https://www.ebay.com/sch/i.html?_nkw=carbon+fiber+supra+rear' },
+                    { id: 3, name: 'Diffuser Style', emoji: '🟧', price: 550, link: 'https://www.amazon.com/s?k=supra+diffuser+bumper' }
+                ]
+            },
+            'hood': {
+                name: 'Hood',
+                variants: [
+                    { id: 1, name: 'Stock Hood', emoji: '🟠', price: 200, link: 'https://www.amazon.com/s?k=toyota+supra+hood' },
+                    { id: 2, name: 'Carbon Fiber', emoji: '⚫', price: 600, link: 'https://www.ebay.com/sch/i.html?_nkw=carbon+fiber+supra+hood' },
+                    { id: 3, name: 'Vented Hood', emoji: '🌬️', price: 400, link: 'https://www.amazon.com/s?k=supra+vented+hood' }
+                ]
+            },
+            'spoiler': {
+                name: 'Spoiler',
+                variants: [
+                    { id: 1, name: 'Stock Spoiler', emoji: '📦', price: 200, link: 'https://www.amazon.com/s?k=toyota+supra+spoiler' },
+                    { id: 2, name: 'GT Wing', emoji: '🏎️', price: 800, link: 'https://www.ebay.com/sch/i.html?_nkw=supra+gt+wing+spoiler' },
+                    { id: 3, name: 'Adjustable Wing', emoji: '⚙️', price: 1000, link: 'https://www.amazon.com/s?k=adjustable+supra+wing' }
+                ]
+            },
+            'wheels': {
+                name: 'Wheels',
+                variants: [
+                    { id: 1, name: 'OEM 18"', emoji: '⭕', price: 300, link: 'https://www.amazon.com/s?k=toyota+supra+18+inch+wheels' },
+                    { id: 2, name: 'Forged 19"', emoji: '🏅', price: 800, link: 'https://www.ebay.com/sch/i.html?_nkw=supra+forged+19+wheels' },
+                    { id: 3, name: 'Forged 20"', emoji: '💎', price: 1200, link: 'https://www.amazon.com/s?k=supra+20+inch+forged+wheels' }
+                ]
+            },
+            'headlights': {
+                name: 'Headlights',
+                variants: [
+                    { id: 1, name: 'Halogen', emoji: '💡', price: 150, link: 'https://www.amazon.com/s?k=supra+halogen+headlights' },
+                    { id: 2, name: 'LED', emoji: '🔦', price: 400, link: 'https://www.ebay.com/sch/i.html?_nkw=supra+led+headlights' },
+                    { id: 3, name: 'RGB LED', emoji: '🌈', price: 650, link: 'https://www.amazon.com/s?k=supra+rgb+led+headlights' }
+                ]
+            },
+            'side-skirts': {
+                name: 'Side Skirts',
+                variants: [
+                    { id: 1, name: 'Stock Skirts', emoji: '📏', price: 200, link: 'https://www.amazon.com/s?k=toyota+supra+side+skirts' },
+                    { id: 2, name: 'Carbon Fiber', emoji: '⚫', price: 500, link: 'https://www.ebay.com/sch/i.html?_nkw=supra+carbon+fiber+skirts' },
+                    { id: 3, name: 'Extended Skirts', emoji: '📐', price: 600, link: 'https://www.amazon.com/s?k=supra+extended+side+skirts' }
+                ]
+            }
+        };
+
+        let selectedParts = {};
+
+        // Get Modal Elements
+        const modal = document.getElementById('modal');
+        const closeBtn = document.querySelector('.close');
+        const variantsGrid = document.getElementById('variants-grid');
+        const modalTitle = document.getElementById('modal-title');
+
+        // Close Modal
+        closeBtn.onclick = () => modal.style.display = 'none';
+        window.onclick = (event) => {
+            if (event.target == modal) modal.style.display = 'none';
+        };
+
+        // Add Click Listeners to Car Parts
+        document.querySelectorAll('.car-part').forEach(part => {
+            part.addEventListener('click', function() {
+                const partId = this.dataset.part;
+                const partName = this.dataset.name;
+                openModal(partId, partName);
+            });
+        });
+
+        function openModal(partId, partName) {
+            modalTitle.textContent = `Choose your ${partName}`;
+            variantsGrid.innerHTML = '';
+
+            partsData[partId].variants.forEach(variant => {
+                const card = document.createElement('div');
+                card.className = 'variant-card';
+                card.innerHTML = `
+                    <div class="variant-emoji">${variant.emoji}</div>
+                    <div class="variant-name">${variant.name}</div>
+                    <div class="variant-price">$${variant.price}</div>
+                    <div class="variant-buttons">
+                        <button class="btn btn-select" onclick="selectPart('${partId}', '${variant.name}', ${variant.price}, '${variant.link}')">Select</button>
+                        <button class="btn btn-buy" onclick="window.open('${variant.link}', '_blank')">Buy</button>
+                    </div>
+                `;
+                variantsGrid.appendChild(card);
+            });
+
+            modal.style.display = 'block';
+        }
+
+        function selectPart(partId, variantName, price, link) {
+            selectedParts[partId] = {
+                name: partsData[partId].name,
+                variant: variantName,
+                price: price,
+                link: link
+            };
+            updateBuild();
+            modal.style.display = 'none';
+        }
+
+        function updateBuild() {
+            const selectedPartsDiv = document.getElementById('selected-parts');
+            selectedPartsDiv.innerHTML = '';
+            let total = 0;
+
+            Object.values(selectedParts).forEach(part => {
+                const partDiv = document.createElement('div');
+                partDiv.className = 'selected-part';
+                partDiv.innerHTML = `
+                    <h3>${part.name}</h3>
+                    <p>${part.variant}</p>
+                    <p class="price">$${part.price}</p>
+                `;
+                selectedPartsDiv.appendChild(partDiv);
+                total += part.price;
+            });
+
+            document.getElementById('total-price').textContent = `$${total}`;
+        }
+    </script>
+</body>
+</html>
